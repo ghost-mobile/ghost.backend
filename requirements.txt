@@ -1,0 +1,20 @@
+# GHOST Backend - Optimisé pour tests massifs
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+tortoise-orm[asyncpg]==0.21.7
+python-multipart==0.0.12
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-dotenv==1.0.1
+pydantic==2.10.3
+asyncpg==0.30.0
+pillow>=10.2.0
+aiofiles==24.1.0
+
+# Optimisations pour performances massives - Windows compatible
+httptools==0.6.4
+gunicorn==23.0.0
+pydantic-settings==2.6.1
+
+# Monitoring et logging
+psutil==6.1.0
