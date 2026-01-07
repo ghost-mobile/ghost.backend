@@ -1,0 +1,132 @@
+# GHOST Backend - Docker Compose Configuration
+# Version: 1.0.0
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: ghost-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ghost_db}
+      POSTGRES_USER: ${POSTGRES_USER:-ghost_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ghost_password}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - ghost-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ghost_user} -d ${POSTGRES_DB:-ghost_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: ghost-redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-ghost_redis}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    networks:
+      - ghost-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # GHOST Backend API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: ghost-api
+    environment:
+      - GHOST_ENV=development
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-ghost_user}:${POSTGRES_PASSWORD:-ghost_password}@postgres:5432/${POSTGRES_DB:-ghost_db}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-ghost_redis}@redis:6379/0
+      - DEBUG=true
+      - HOST=0.0.0.0
+      - PORT=8000
+    volumes:
+      - .:/app
+      - uploads_data:/app/uploads
+      - ./logs:/app/logs
+    ports:
+      - "${API_PORT:-8000}:8000"
+    networks:
+      - ghost-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Nginx Reverse Proxy (production)
+  nginx:
+    image: nginx:alpine
+    container_name: ghost-nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - uploads_data:/var/www/uploads:ro
+    ports:
+      - "${NGINX_PORT:-80}:80"
+      - "${NGINX_SSL_PORT:-443}:443"
+    networks:
+      - ghost-network
+    depends_on:
+      - api
+    restart: unless-stopped
+    profiles:
+      - production
+
+  # Database Migration Service
+  migrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: ghost-migrator
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-ghost_user}:${POSTGRES_PASSWORD:-ghost_password}@postgres:5432/${POSTGRES_DB:-ghost_db}
+    command: ["aerich", "upgrade"]
+    networks:
+      - ghost-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - migration
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  uploads_data:
+    driver: local
+
+networks:
+  ghost-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

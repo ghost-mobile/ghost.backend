@@ -24,7 +24,13 @@ class User(Model):
     alias = fields.CharField(max_length=50)
     avatar = fields.JSONField(default=dict)  # Stocke les données de l'avatar généré
     region = fields.CharField(max_length=100)
+    key_hash = fields.CharField(max_length=64, unique=True)  # SHA256 hash of the unique key
+    password_hash = fields.CharField(max_length=255, null=True)  # Optional password hash
+    device_id = fields.CharField(max_length=255, unique=True)  # Device identifier (unique per device)
+    device_fingerprint = fields.CharField(max_length=255, null=True)  # Device fingerprint for security
+    device_hash = fields.CharField(max_length=64, null=True)  # DEPRECATED: kept for compatibility
     notification_token = fields.CharField(max_length=255, null=True)
+    last_login = fields.DatetimeField(null=True)
     created_at = fields.DatetimeField(auto_now_add=True)
 
     class Meta:

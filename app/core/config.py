@@ -28,8 +28,15 @@ class Settings(BaseSettings):
     
     # Security
     SECRET_KEY: str = Field(..., env="SECRET_KEY")
-    ALGORITHM: str = Field(default="HS256", env="ALGORITHM")
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=30, env="ACCESS_TOKEN_EXPIRE_MINUTES")
+    JWT_SECRET_KEY: str = Field(..., env="JWT_SECRET_KEY")
+    JWT_ALGORITHM: str = Field(default="HS256", env="JWT_ALGORITHM")
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=1440, env="ACCESS_TOKEN_EXPIRE_MINUTES")  # 24h
+    REFRESH_TOKEN_EXPIRE_DAYS: int = Field(default=30, env="REFRESH_TOKEN_EXPIRE_DAYS")
+    
+    # Password hashing
+    ARGON2_TIME_COST: int = Field(default=2, env="ARGON2_TIME_COST")
+    ARGON2_MEMORY_COST: int = Field(default=65536, env="ARGON2_MEMORY_COST")  # 64MB
+    ARGON2_PARALLELISM: int = Field(default=1, env="ARGON2_PARALLELISM")
     
     # Server - Configuration pour tests massifs
     HOST: str = Field(default="0.0.0.0", env="HOST")

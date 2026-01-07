@@ -19,29 +19,31 @@ class UserService:
         try:
             # Validation des données
             region = RegionValidator.validate_region(user_data.region)
-            
+
             # Génération de l'alias si non fourni
             alias = user_data.alias
             if not alias:
                 alias = AliasGenerator.generate()
             else:
                 alias = AliasValidator.validate_alias(alias)
-            
+
             # Génération de l'avatar si non fourni
             avatar = user_data.avatar
             if not avatar:
                 avatar = AvatarGenerator.generate()
-            
+
             # Création de l'utilisateur
             user = await User.create(
                 alias=alias,
                 avatar=avatar,
                 region=region,
+                key_hash=user_data.key_hash,
+                device_hash=user_data.device_hash,
                 notification_token=user_data.notification_token
             )
-            
+
             return user
-            
+
         except Exception as e:
             if isinstance(e, ValidationException):
                 raise e

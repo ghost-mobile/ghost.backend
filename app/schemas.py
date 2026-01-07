@@ -1,9 +1,40 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, TYPE_CHECKING
 from datetime import datetime
 from uuid import UUID
 from app.models import PostType, ReactionType
 
+if TYPE_CHECKING:
+    from typing import ForwardRef
+    UserResponse = ForwardRef('UserResponse')
+
+
+# Auth Schemas
+class AuthRequest(BaseModel):
+    key_hash: str = Field(..., min_length=64, max_length=64)  # SHA256 hash
+    device_hash: Optional[str] = Field(None, min_length=64, max_length=64)
+
+class RegisterRequest(BaseModel):
+    key_hash: str = Field(..., min_length=64, max_length=64)  # SHA256 hash
+    device_id: str = Field(..., min_length=1, max_length=255)  # Device identifier
+    device_fingerprint: Optional[str] = Field(None, max_length=255)  # Device fingerprint
+
+class LoginRequest(BaseModel):
+    key_hash: str = Field(..., min_length=64, max_length=64)  # SHA256 hash
+    device_id: str = Field(..., min_length=1, max_length=255)  # Device identifier
+    password: Optional[str] = Field(None, min_length=6, max_length=100)  # Optional password
+
+class DeviceStatusResponse(BaseModel):
+    registered: bool
+    user_id: Optional[str] = None
+
+class AuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: 'UserResponse'  # Forward reference
+
+class PasswordSetRequest(BaseModel):
+    password: str = Field(..., min_length=6, max_length=100)
 
 # User Schemas
 class UserCreate(BaseModel):
@@ -11,6 +42,8 @@ class UserCreate(BaseModel):
     region: str = Field(..., min_length=2, max_length=100)
     avatar: Optional[Dict[str, Any]] = None
     notification_token: Optional[str] = None
+    key_hash: str = Field(..., min_length=64, max_length=64)
+    device_hash: Optional[str] = Field(None, min_length=64, max_length=64)
 
 
 class UserResponse(BaseModel):
@@ -93,3 +126,9 @@ class UserStats(BaseModel):
     posts_count: int
     reactions_received: int
     comments_received: int
+
+# Resolve forward references
+AuthResponse.model_rebuild()
+PostResponse.model_rebuild()
+ReactionResponse.model_rebuild()
+CommentResponse.model_rebuild()

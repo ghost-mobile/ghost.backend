@@ -1,20 +1,76 @@
-# GHOST Backend - Optimisé pour tests massifs
+# GHOST Backend - All Dependencies (Production + Development)
+# Version: 1.0.0 - Toutes les dépendances dans un seul fichier
+# Résolution des conflits de dépendances
+
+# ===== CORE WEB FRAMEWORK =====
 fastapi==0.115.6
 uvicorn[standard]==0.32.1
+
+# ===== DATABASE & ORM =====
 tortoise-orm[asyncpg]==0.21.7
-python-multipart==0.0.12
+asyncpg==0.30.0
+aerich==0.7.2
+
+# ===== AUTHENTICATION & SECURITY =====
 python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
+passlib[argon2]==1.7.4
+argon2-cffi==23.1.0
+
+# ===== CONFIGURATION & VALIDATION =====
 python-dotenv==1.0.1
 pydantic==2.10.3
-asyncpg==0.30.0
+pydantic-settings==2.6.1
+
+# ===== FILE HANDLING & MEDIA =====
+python-multipart==0.0.12
 pillow>=10.2.0
 aiofiles==24.1.0
 
-# Optimisations pour performances massives - Windows compatible
-httptools==0.6.4
-gunicorn==23.0.0
-pydantic-settings==2.6.1
+# ===== HTTP CLIENT =====
+httpx==0.26.0
 
-# Monitoring et logging
+# ===== PERFORMANCE & MONITORING =====
+httptools==0.6.4
 psutil==6.1.0
+
+# ===== PRODUCTION SERVER =====
+gunicorn==23.0.0
+
+# ===== TESTING FRAMEWORK =====
+pytest==8.0.0
+pytest-asyncio==0.23.0
+pytest-cov==4.0.0
+pytest-mock==3.12.0
+pytest-xdist==3.5.0
+pytest-html==4.1.1
+
+# ===== CODE QUALITY & FORMATTING =====
+black==24.1.1
+isort==5.13.2
+flake8==7.0.0
+mypy==1.8.0
+
+# ===== SECURITY & VULNERABILITY SCANNING =====
+bandit==1.7.6
+# safety==3.0.1  # Temporairement désactivé à cause du conflit pydantic
+
+# ===== DOCUMENTATION =====
+mkdocs==1.5.3
+mkdocs-material==9.5.3
+
+# ===== DEVELOPMENT TOOLS =====
+pre-commit==3.6.0
+watchdog==4.0.0
+
+# ===== DEBUGGING & PROFILING =====
+ipdb==0.13.13
+memory-profiler==0.61.0
+
+# ===== DEPENDENCY MANAGEMENT =====
+pipdeptree==2.13.2
+
+# ===== COVERAGE & REPORTING =====
+coverage==7.4.0
+
+# ===== TYPE CHECKING EXTENSIONS =====
+typing-extensions>=4.8.0

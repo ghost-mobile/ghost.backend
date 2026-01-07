@@ -1,5 +1,5 @@
 """
-Exceptions personnalisées pour l'application
+Exceptions personnalisées pour l'application avec sécurité renforcée
 """
 from typing import Any, Dict, Optional
 
@@ -17,6 +17,40 @@ class GhostException(Exception):
         self.status_code = status_code
         self.details = details or {}
         super().__init__(self.message)
+
+
+class AuthenticationError(GhostException):
+    """Exception for authentication failures"""
+    
+    def __init__(self, message: str = "Échec de l'authentification"):
+        super().__init__(
+            message=message,
+            status_code=401
+        )
+
+
+class AuthorizationError(GhostException):
+    """Exception for authorization failures"""
+    
+    def __init__(self, message: str = "Accès non autorisé"):
+        super().__init__(
+            message=message,
+            status_code=403
+        )
+
+
+class TokenExpiredError(AuthenticationError):
+    """Exception for expired tokens"""
+    
+    def __init__(self):
+        super().__init__("Token expiré")
+
+
+class InvalidTokenError(AuthenticationError):
+    """Exception for invalid tokens"""
+    
+    def __init__(self):
+        super().__init__("Token invalide")
 
 
 class UserNotFoundException(GhostException):
@@ -81,4 +115,53 @@ class DatabaseException(GhostException):
         super().__init__(
             message=message,
             status_code=500
+        )
+
+
+class RateLimitException(GhostException):
+    """Exception for rate limiting"""
+    
+    def __init__(self, message: str = "Limite de taux dépassée"):
+        super().__init__(
+            message=message,
+            status_code=429
+        )
+
+
+class FileUploadException(GhostException):
+    """Exception for file upload errors"""
+    
+    def __init__(self, message: str = "Erreur lors du téléchargement du fichier"):
+        super().__init__(
+            message=message,
+            status_code=400
+        )
+
+class DeviceAlreadyRegisteredException(GhostException):
+    """Exception levée quand un appareil tente de s'inscrire plusieurs fois"""
+    
+    def __init__(self, message: str = "Cet appareil est déjà enregistré"):
+        super().__init__(
+            message=message,
+            status_code=409  # Conflict
+        )
+
+
+class DeviceNotRegisteredException(GhostException):
+    """Exception levée quand un appareil non enregistré tente de se connecter"""
+    
+    def __init__(self, message: str = "Cet appareil n'est pas enregistré"):
+        super().__init__(
+            message=message,
+            status_code=404  # Not Found
+        )
+
+
+class InvalidCredentialsException(GhostException):
+    """Exception levée pour des identifiants invalides"""
+    
+    def __init__(self, message: str = "Identifiants invalides"):
+        super().__init__(
+            message=message,
+            status_code=401  # Unauthorized
         )
